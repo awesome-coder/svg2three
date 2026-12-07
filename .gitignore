@@ -1,24 +1,22 @@
-# Compiled class file
-*.class
+# Frontend
+frontend/node_modules/
+frontend/dist/
 
-# Log file
+# Backend
+backend/target/
+backend/src/main/resources/static/
+
+# Local tooling / screenshots in progress
+.tools/
+.recover/
+docs/probe*.png
+
+# Logs / editors
 *.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+target
+logs
+node_modules

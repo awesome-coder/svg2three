@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" fill="none">
+  <title>输送分拣线 CV-301</title>
+  <desc>Industrial conveyor sorting line demo for SVG to 3D extrusion.</desc>
+
+  <g data-layer="base" data-role="base" data-name="车间地坪" data-color="#314656" data-depth="0.45" data-elevation="0" data-material="painted">
+    <rect x="60" y="70" width="1080" height="470" rx="18" fill="#253846"/>
+    <rect x="60" y="70" width="1080" height="470" rx="18" fill="none" stroke="#587488" stroke-width="4"/>
+    <path d="M110 150 H1090 M110 270 H1090 M110 390 H1090" fill="none" stroke="#2d4454" stroke-width="2"/>
+    <path d="M260 110 V500 M500 110 V500 M740 110 V500 M980 110 V500" fill="none" stroke="#2d4454" stroke-width="2"/>
+    <rect x="95" y="95" width="1010" height="420" fill="none" stroke="#3b5567" stroke-width="2"/>
+  </g>
+
+  <g data-layer="conveyor-frame" data-role="frame" data-name="输送机机架" data-color="#526b7d" data-depth="0.95" data-elevation="0.52" data-material="metal">
+    <rect x="160" y="268" width="880" height="176" rx="28" fill="#3c5263"/>
+    <rect x="160" y="268" width="880" height="30" rx="15" fill="#617d90"/>
+    <rect x="160" y="414" width="880" height="30" rx="15" fill="#617d90"/>
+    <rect x="208" y="440" width="30" height="46" rx="8" fill="#40596a"/>
+    <rect x="506" y="440" width="30" height="46" rx="8" fill="#40596a"/>
+    <rect x="804" y="440" width="30" height="46" rx="8" fill="#40596a"/>
+    <rect x="986" y="287" width="36" height="138" rx="12" fill="#40596a"/>
+    <rect x="178" y="287" width="36" height="138" rx="12" fill="#40596a"/>
+  </g>
+
+  <g data-layer="belt" data-role="panel" data-name="输送带" data-color="#243541" data-depth="0.22" data-elevation="1.28" data-material="rubber">
+    <rect x="200" y="312" width="800" height="88" rx="10" fill="#1d2c37"/>
+    <rect x="200" y="312" width="800" height="88" rx="10" fill="none" stroke="#3d596b" stroke-width="3"/>
+    <path d="M240 356 H280 M300 356 H340 M360 356 H400" fill="none" stroke="#4a6779" stroke-width="4"/>
+  </g>
+
+  <g data-layer="rollers" data-role="detail" data-name="输送滚筒" data-color="#a9becb" data-depth="0.55" data-elevation="1.42" data-material="metal" data-spin="true">
+    <circle cx="230" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="280" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="330" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="380" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="430" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="480" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="530" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="580" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="630" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="680" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="730" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="780" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="830" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="880" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="930" cy="356" r="15" fill="#9db3c1"/>
+    <circle cx="980" cy="356" r="15" fill="#9db3c1"/>
+  </g>
+
+  <g data-layer="drive" data-role="device" data-name="CV-301 驱动电机" data-color="#607b8e" data-depth="2.05" data-elevation="0.58" data-material="metal">
+    <rect x="1052" y="314" width="66" height="84" rx="14" fill="#5e7789"/>
+    <circle cx="1084" cy="356" r="27" fill="#405869"/>
+    <circle cx="1084" cy="356" r="13" fill="#263b49"/>
+    <rect x="1026" y="330" width="28" height="52" rx="6" fill="#e0a33a"/>
+    <g data-role="detail" data-name="电机散热筋" data-depth="0.1" data-elevation="2.7" data-material="metal">
+      <path d="M1060 328 H1108 M1060 342 H1108 M1060 356 H1108 M1060 370 H1108 M1060 384 H1108"
+            fill="none" stroke="#314855" stroke-width="4"/>
+    </g>
+  </g>
+
+  <g data-layer="packages" data-role="detail" data-name="待分拣包裹" data-color="#c68b4e" data-depth="0.9" data-elevation="2.18" data-material="painted">
+    <g transform="translate(380 356)">
+      <rect x="-44" y="-42" width="88" height="84" rx="5" fill="#b87f46"/>
+      <path d="M0 -42 V42" fill="none" stroke="#e6c496" stroke-width="5"/>
+      <rect x="-32" y="-30" width="26" height="18" rx="2" fill="#f0e1cb"/>
+      <path d="M-26 -24 H-12 M-26 -18 H-18" fill="none" stroke="#6c4a2a" stroke-width="2"/>
+    </g>
+    <g transform="translate(610 356)">
+      <rect x="-52" y="-38" width="104" height="76" rx="5" fill="#c08a51"/>
+      <path d="M0 -38 V38" fill="none" stroke="#ead0a8" stroke-width="5"/>
+      <rect x="-34" y="-27" width="32" height="16" rx="2" fill="#f0e1cb"/>
+    </g>
+    <g transform="translate(840 356)">
+      <rect x="-38" y="-44" width="76" height="88" rx="5" fill="#ad7540"/>
+      <path d="M-38 0 H38" fill="none" stroke="#e6c496" stroke-width="5"/>
+      <rect x="-24" y="10" width="30" height="18" rx="2" fill="#f0e1cb"/>
+    </g>
+  </g>
+
+  <g data-layer="scanner" data-role="frame" data-name="扫码龙门架" data-color="#5f7b8d" data-depth="1.1" data-elevation="0.55" data-material="metal">
+    <rect x="708" y="246" width="22" height="182" rx="6" fill="#5f7b8d"/>
+    <rect x="898" y="246" width="22" height="182" rx="6" fill="#5f7b8d"/>
+    <rect x="700" y="246" width="228" height="24" rx="8" fill="#728fa2"/>
+    <rect x="790" y="270" width="48" height="38" rx="7" fill="#334b5b"/>
+    <g data-role="glow" data-name="扫描光幕" data-depth="0.08" data-elevation="3.18" data-material="emissive" data-status="running">
+      <path d="M790 308 H838" fill="none" stroke="#57e0c6" stroke-width="5"/>
+      <circle cx="814" cy="290" r="5" fill="#57e0c6"/>
+    </g>
+  </g>
+
+  <g data-layer="control" data-role="device" data-name="CV-301 控制台" data-color="#4b6578" data-depth="2.35" data-elevation="0.58" data-material="painted">
+    <rect x="940" y="142" width="156" height="94" rx="8" fill="#425b6d"/>
+    <rect x="950" y="152" width="100" height="64" rx="4" fill="#223642"/>
+    <rect x="1058" y="156" width="26" height="12" rx="3" fill="#57e0c6"/>
+    <rect x="1058" y="178" width="26" height="12" rx="3" fill="#e9b44c"/>
+    <path d="M958 208 H1040" fill="none" stroke="#597689" stroke-width="3"/>
+    <g data-role="detail" data-name="控制台面板" data-depth="0.08" data-elevation="3.04" data-material="metal">
+      <path d="M962 164 H1004 M962 176 H1004 M962 188 H1004 M962 200 H1004" fill="none" stroke="#2e4a5d" stroke-width="3"/>
+    </g>
+  </g>
+
+  <g data-layer="safety" data-role="frame" data-name="安全护栏" data-color="#5a7284" data-depth="0.16" data-elevation="1.02" data-material="metal">
+    <path d="M160 468 H1050" fill="none" stroke="#5a7284" stroke-width="5"/>
+    <path d="M180 452 V490 M300 452 V490 M420 452 V490 M540 452 V490 M660 452 V490 M780 452 V490 M900 452 V490 M1020 452 V490"
+          fill="none" stroke="#4c6475" stroke-width="4"/>
+    <path d="M160 468 H1050" fill="none" stroke="#e9b44c" stroke-width="2"/>
+  </g>
+
+  <g data-layer="hazard" data-role="accent" data-name="警示标识" data-color="#e9b44c" data-depth="0.12" data-elevation="0.52" data-material="painted">
+    <path d="M180 490 L200 490 L184 514 L164 514 Z M208 490 L228 490 L212 514 L192 514 Z
+             M236 490 L256 490 L240 514 L220 514 Z M264 490 L284 490 L268 514 L248 514 Z"
+          fill="#e9b44c"/>
+    <path d="M340 356 L370 340 L370 372 Z M385 356 L355 340 L355 372 Z" fill="#e9b44c" opacity="0.9"/>
+  </g>
+
+  <g data-layer="labels" data-role="part" data-name="设备标注" data-depth="0.05" data-elevation="4.1">
+    <text x="108" y="585" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="21" font-weight="600" fill="#dbe8f0" data-name="输送线标签">CV-301  分拣输送线</text>
+    <text x="108" y="610" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="12" letter-spacing="3" fill="#7f9bad" data-label="false" data-name="输送线副标签">SORTING CONVEYOR · 1.2 m/s · 16 ROLLERS</text>
+    <text x="814" y="228" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2" fill="#8fa9ba" text-anchor="middle" data-name="扫码工位标签">SCAN STATION</text>
+    <text x="1018" y="126" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2" fill="#8fa9ba" text-anchor="middle" data-name="控制台标签">HMI / MCC</text>
+    <text x="380" y="300" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="11" letter-spacing="1" fill="#d9b183" text-anchor="middle" data-name="包裹标签">PKG-1041</text>
+    <text x="1120" y="110" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="30" font-weight="700" letter-spacing="4" fill="#3e5a6d" text-anchor="end" data-label="false" data-name="场景标题">CONVEYOR</text>
+    <text x="1120" y="134" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="12" letter-spacing="3" fill="#4d6b7e" text-anchor="end" data-label="false" data-name="场景副标题">SORTATION LINE / CV-301</text>
+    <text x="1120" y="590" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="3" fill="#57e0c6" text-anchor="end" data-name="运行状态">● RUNNING</text>
+  </g>
+</svg>

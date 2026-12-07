@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" fill="none">
+  <title>主泵撬装单元 P-101 / P-102</title>
+  <desc>Industrial pump skid demo for SVG to 3D extrusion.</desc>
+
+  <g data-layer="base" data-role="base" data-name="撬装底板" data-color="#344a5d" data-depth="0.55" data-elevation="0" data-material="painted">
+    <rect x="80" y="80" width="1040" height="600" rx="26" fill="#293c4c"/>
+    <rect x="80" y="80" width="1040" height="600" rx="26" fill="none" stroke="#5d788c" stroke-width="4"/>
+    <rect x="102" y="102" width="996" height="556" rx="16" fill="none" stroke="#3f5668" stroke-width="2"/>
+    <path d="M120 300 H1060 M120 560 H1060" fill="none" stroke="#243442" stroke-width="2"/>
+    <path d="M290 120 V640 M610 120 V640 M930 120 V640" fill="none" stroke="#243442" stroke-width="2"/>
+  </g>
+
+  <g data-layer="plinth" data-role="frame" data-name="设备基础" data-color="#4a6274" data-depth="0.45" data-elevation="0.55" data-material="metal">
+    <rect x="206" y="352" width="550" height="236" rx="18" fill="#354a5b"/>
+    <rect x="620" y="352" width="550" height="236" rx="18" fill="#354a5b"/>
+    <rect x="222" y="368" width="518" height="204" rx="12" fill="none" stroke="#60798b" stroke-width="3"/>
+    <rect x="636" y="368" width="518" height="204" rx="12" fill="none" stroke="#60798b" stroke-width="3"/>
+  </g>
+
+  <g data-layer="pipes" data-role="pipe" data-name="工艺管路" data-color="#8fb0c3" data-depth="0.38" data-elevation="1.32" data-material="metal" data-flow="true">
+    <path d="M138 198 H1062" fill="none" stroke="#8fb0c3" stroke-width="24" data-name="入口集管" data-flow="true"/>
+    <path d="M330 198 V362" fill="none" stroke="#8fb0c3" stroke-width="16" data-name="A 泵吸入支管"/>
+    <path d="M740 198 V362" fill="none" stroke="#8fb0c3" stroke-width="16" data-name="B 泵吸入支管"/>
+    <path d="M330 578 V662 H1062" fill="none" stroke="#7fa3b7" stroke-width="24" data-name="出口集管" data-flow="true"/>
+    <path d="M740 578 V662" fill="none" stroke="#7fa3b7" stroke-width="24" data-name="B 泵排出支管"/>
+    <path d="M150 662 H1020" fill="none" stroke="#6f94a8" stroke-width="14" data-name="回流管"/>
+    <path d="M1030 300 V420 H1000" fill="none" stroke="#6f94a8" stroke-width="10" data-name="仪表管"/>
+  </g>
+
+  <g data-layer="pump-a" data-role="device" data-name="P-101 主泵" data-color="#6e8b9d" data-depth="2.15" data-elevation="0.62" data-material="metal">
+    <g transform="translate(330 470)">
+      <circle cx="0" cy="0" r="92" fill="#6e8b9d"/>
+      <circle cx="0" cy="0" r="74" fill="#4d6678"/>
+      <circle cx="0" cy="0" r="58" fill="#263845"/>
+      <g data-role="detail" data-name="P-101 叶轮" data-depth="0.42" data-elevation="2.88" data-material="metal" data-spin="true">
+        <path d="M0,-9 C44,-32 70,-8 50,18 L12,9 Z
+                 M9,0 C32,44 8,70 -18,50 L-9,12 Z
+                 M0,9 C-44,32 -70,8 -50,-18 L-12,-9 Z
+                 M-9,0 C-32,-44 -8,-70 18,-50 L9,-12 Z"
+              fill="#c3d6df"/>
+        <circle cx="0" cy="0" r="13" fill="#e0a33a"/>
+      </g>
+      <circle cx="0" cy="0" r="92" fill="none" stroke="#9ab3c2" stroke-width="3"/>
+    </g>
+    <g transform="translate(506 470)">
+      <rect x="-70" y="-51" width="140" height="102" rx="24" fill="#5d7587"/>
+      <circle cx="72" cy="0" r="40" fill="#465c6d"/>
+      <circle cx="72" cy="0" r="27" fill="#2b3d4a"/>
+      <rect x="-38" y="-60" width="66" height="20" rx="6" fill="#43596a"/>
+      <g data-role="detail" data-name="电机散热筋" data-depth="0.1" data-elevation="2.86" data-material="metal">
+        <path d="M-52 -30 H38 M-52 -14 H38 M-52 2 H38 M-52 18 H38 M-52 34 H38" fill="none" stroke="#334957" stroke-width="5"/>
+      </g>
+    </g>
+    <rect x="414" y="438" width="26" height="64" rx="6" fill="#e0a33a" data-name="联轴器护罩"/>
+  </g>
+
+  <g data-layer="pump-b" data-role="device" data-name="P-102 主泵" data-color="#6e8b9d" data-depth="2.15" data-elevation="0.62" data-material="metal">
+    <g transform="translate(740 470)">
+      <circle cx="0" cy="0" r="92" fill="#6e8b9d"/>
+      <circle cx="0" cy="0" r="74" fill="#4d6678"/>
+      <circle cx="0" cy="0" r="58" fill="#263845"/>
+      <g data-role="detail" data-name="P-102 叶轮" data-depth="0.42" data-elevation="2.88" data-material="metal" data-spin="true">
+        <path d="M0,-9 C44,-32 70,-8 50,18 L12,9 Z
+                 M9,0 C32,44 8,70 -18,50 L-9,12 Z
+                 M0,9 C-44,32 -70,8 -50,-18 L-12,-9 Z
+                 M-9,0 C-32,-44 -8,-70 18,-50 L9,-12 Z"
+              fill="#c3d6df"/>
+        <circle cx="0" cy="0" r="13" fill="#e0a33a"/>
+      </g>
+      <circle cx="0" cy="0" r="92" fill="none" stroke="#9ab3c2" stroke-width="3"/>
+    </g>
+    <g transform="translate(916 470)">
+      <rect x="-70" y="-51" width="140" height="102" rx="24" fill="#5d7587"/>
+      <circle cx="72" cy="0" r="40" fill="#465c6d"/>
+      <circle cx="72" cy="0" r="27" fill="#2b3d4a"/>
+      <rect x="-38" y="-60" width="66" height="20" rx="6" fill="#43596a"/>
+      <g data-role="detail" data-name="电机散热筋" data-depth="0.1" data-elevation="2.86" data-material="metal">
+        <path d="M-52 -30 H38 M-52 -14 H38 M-52 2 H38 M-52 18 H38 M-52 34 H38" fill="none" stroke="#334957" stroke-width="5"/>
+      </g>
+    </g>
+    <rect x="824" y="438" width="26" height="64" rx="6" fill="#e0a33a" data-name="联轴器护罩"/>
+  </g>
+
+  <g data-layer="valves" data-role="valve" data-name="阀门组" data-color="#e0a33a" data-depth="0.95" data-elevation="1.82" data-material="painted">
+    <g transform="translate(330 286)">
+      <path d="M-30 -18 L0 0 L-30 18 Z M30 -18 L0 0 L30 18 Z" fill="#e0a33a"/>
+      <circle cx="0" cy="0" r="10" fill="#3b2c16"/>
+      <rect x="-4" y="-44" width="8" height="26" fill="#9f8a66"/>
+    </g>
+    <g transform="translate(740 286)">
+      <path d="M-30 -18 L0 0 L-30 18 Z M30 -18 L0 0 L30 18 Z" fill="#e0a33a"/>
+      <circle cx="0" cy="0" r="10" fill="#3b2c16"/>
+      <rect x="-4" y="-44" width="8" height="26" fill="#9f8a66"/>
+    </g>
+    <g transform="translate(330 630)">
+      <path d="M-28 -16 L0 0 L-28 16 Z M28 -16 L0 0 L28 16 Z" fill="#d99935"/>
+      <circle cx="0" cy="0" r="9" fill="#3b2c16"/>
+    </g>
+    <g transform="translate(740 630)">
+      <path d="M-28 -16 L0 0 L-28 16 Z M28 -16 L0 0 L28 16 Z" fill="#d99935"/>
+      <circle cx="0" cy="0" r="9" fill="#3b2c16"/>
+    </g>
+    <g data-role="detail" data-name="阀门手轮" data-depth="0.2" data-elevation="2.86" data-material="metal" data-spin="true">
+      <circle cx="330" cy="286" r="22" fill="none" stroke="#d8c59c" stroke-width="5"/>
+      <circle cx="740" cy="286" r="22" fill="none" stroke="#d8c59c" stroke-width="5"/>
+      <path d="M308 286 H352 M330 264 V308 M718 286 H762 M740 264 V308" fill="none" stroke="#d8c59c" stroke-width="4"/>
+    </g>
+  </g>
+
+  <g data-layer="cabinet" data-role="device" data-name="MCC-01 就地控制柜" data-color="#466073" data-depth="2.7" data-elevation="0.62" data-material="painted">
+    <rect x="930" y="262" width="112" height="132" rx="6" fill="#3f5769"/>
+    <rect x="940" y="272" width="92" height="112" rx="3" fill="#2c404f"/>
+    <rect x="940" y="272" width="92" height="22" rx="2" fill="#5b7688"/>
+    <g data-role="glow" data-name="运行指示灯" data-depth="0.12" data-elevation="3.4" data-material="emissive" data-status="running">
+      <circle cx="957" cy="283" r="5" fill="#57e0c6"/>
+      <circle cx="976" cy="283" r="5" fill="#e9b44c"/>
+      <circle cx="995" cy="283" r="5" fill="#7aa7d9"/>
+    </g>
+    <path d="M948 310 H1024 M948 328 H1024 M948 346 H1024" fill="none" stroke="#507084" stroke-width="3"/>
+    <circle cx="1016" cy="366" r="10" fill="#243744"/>
+    <g data-role="detail" data-name="柜体散热格栅" data-depth="0.08" data-elevation="3.36" data-material="metal">
+      <path d="M948 354 H984 M948 362 H984 M948 370 H984" fill="none" stroke="#1d2c37" stroke-width="3"/>
+    </g>
+  </g>
+
+  <g data-layer="instruments" data-role="detail" data-name="仪表" data-color="#b9cad4" data-depth="0.3" data-elevation="2.15" data-material="metal">
+    <g transform="translate(1042 430)">
+      <circle cx="0" cy="0" r="24" fill="#243541" stroke="#b9cad4" stroke-width="4"/>
+      <path d="M0 0 L11 -14" fill="none" stroke="#e9b44c" stroke-width="3"/>
+    </g>
+    <g transform="translate(1015 430)">
+      <circle cx="0" cy="0" r="24" fill="#243541" stroke="#b9cad4" stroke-width="4"/>
+      <path d="M0 0 L-8 -15" fill="none" stroke="#57e0c6" stroke-width="3"/>
+    </g>
+    <circle cx="642" cy="442" r="16" fill="#243541" stroke="#b9cad4" stroke-width="3"/>
+  </g>
+
+  <g data-layer="hazard" data-role="accent" data-name="警示标识" data-color="#e9b44c" data-depth="0.12" data-elevation="0.62" data-material="painted">
+    <path d="M132 626 L152 626 L136 650 L116 650 Z M160 626 L180 626 L164 650 L144 650 Z
+             M188 626 L208 626 L192 650 L172 650 Z M216 626 L236 626 L220 650 L200 650 Z
+             M244 626 L264 626 L248 650 L228 650 Z"
+          fill="#e9b44c"/>
+    <path d="M948 626 L968 626 L952 650 L932 650 Z M976 626 L996 626 L980 650 L960 650 Z
+             M1004 626 L1024 626 L1008 650 L988 650 Z M1032 626 L1052 626 L1036 650 L1016 650 Z"
+          fill="#e9b44c"/>
+  </g>
+
+  <g data-layer="bolts" data-role="detail" data-name="地脚螺栓" data-color="#8fa6b5" data-depth="0.14" data-elevation="0.64" data-material="metal">
+    <circle cx="118" cy="118" r="8" fill="#8fa6b5"/>
+    <circle cx="1082" cy="118" r="8" fill="#8fa6b5"/>
+    <circle cx="118" cy="642" r="8" fill="#8fa6b5"/>
+    <circle cx="1082" cy="642" r="8" fill="#8fa6b5"/>
+    <circle cx="498" cy="470" r="6" fill="#8fa6b5"/>
+    <circle cx="514" cy="504" r="6" fill="#8fa6b5"/>
+    <circle cx="908" cy="470" r="6" fill="#8fa6b5"/>
+    <circle cx="924" cy="504" r="6" fill="#8fa6b5"/>
+  </g>
+
+  <g data-layer="labels" data-role="part" data-name="设备标注" data-depth="0.05" data-elevation="4.35">
+    <text x="330" y="704" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="21" font-weight="600" fill="#dbe8f0" text-anchor="middle" data-name="主泵 A 编号">P-101  主泵 A</text>
+    <text x="740" y="704" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="21" font-weight="600" fill="#dbe8f0" text-anchor="middle" data-name="主泵 B 编号">P-102  主泵 B</text>
+    <text x="986" y="438" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="17" fill="#9fb6c4" text-anchor="middle" data-name="控制柜编号">MCC-01</text>
+    <text x="150" y="174" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="14" letter-spacing="3" fill="#6f8b9e" data-name="入口集管标注">SUCTION HEADER</text>
+    <text x="150" y="724" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="14" letter-spacing="3" fill="#6f8b9e" data-name="出口集管标注">DISCHARGE HEADER</text>
+    <text x="1120" y="132" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="30" font-weight="700" letter-spacing="4" fill="#3f5a6c" text-anchor="end" data-label="false" data-name="场景标题">SKID-01</text>
+    <text x="1120" y="156" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2" fill="#4e6c80" text-anchor="end" data-label="false" data-name="场景副标题">LUBE OIL PUMP SKID</text>
+  </g>
+</svg>

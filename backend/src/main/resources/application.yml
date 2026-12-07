@@ -1,0 +1,26 @@
+server:
+  port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json,image/svg+xml,text/html
+
+spring:
+  application:
+    name: svg2three
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.svg2three: INFO
