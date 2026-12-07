@@ -49,6 +49,125 @@ function createParticleTexture() {
   return texture;
 }
 
+const FALSE_STATES = new Set(['', '0', 'false', 'off', 'no', 'stop', 'stopped', 'idle', 'bad', 'fault', 'error']);
+const WARNING_STATES = ['warn', 'warning', 'alarm', 'fault', 'error', 'faulted'];
+
+function truthy(value) {
+  if (typeof value === 'string') {
+    return !FALSE_STATES.has(value.trim().toLowerCase());
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value !== 0;
+  }
+  return Boolean(value);
+}
+
+function toNumber(value, fallback = 0) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const parsed = Number.parseFloat(String(value ?? ''));
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function rangeMatches(key, numeric) {
+  const match = key.match(/^(-?\d+(?:\.\d+)?)\.\.(-?\d+(?:\.\d+)?)$/);
+  if (!match) return false;
+  const min = Number(match[1]);
+  const max = Number(match[2]);
+  return numeric >= Math.min(min, max) && numeric <= Math.max(min, max);
+}
+
+function resolveMappedValue(binding, value) {
+  const map = binding?.valueMap;
+  if (!map) return undefined;
+  const text = String(value ?? '');
+  if (Object.prototype.hasOwnProperty.call(map, text)) return map[text];
+  const lower = text.toLowerCase();
+  for (const [key, mapped] of Object.entries(map)) {
+    if (key.toLowerCase() === lower) return mapped;
+  }
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) {
+    for (const [key, mapped] of Object.entries(map)) {
+      if (rangeMatches(key, numeric)) return mapped;
+    }
+    for (const [key, mapped] of Object.entries(map)) {
+      const keyNumber = Number(key);
+      if (Number.isFinite(keyNumber) && keyNumber === numeric) return mapped;
+    }
+  }
+  return undefined;
+}
+
+function colorFromPoint(binding, value, fallback) {
+  const mapped = resolveMappedValue(binding, value);
+  if (mapped) return mapped;
+  const text = String(value ?? '').trim().toLowerCase();
+  if (WARNING_STATES.some((state) => text.includes(state))) return '#ff7a6b';
+  if (text.includes('run') || text === 'on' || text === 'true' || text === '1') return '#4fd6c2';
+  if (FALSE_STATES.has(text)) return '#586b78';
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric > 0 ? '#4fd6c2' : '#586b78';
+  return fallback;
+}
+
+function statusFromPoint(binding, value) {
+  const mapped = resolveMappedValue(binding, value);
+  if (mapped) return String(mapped).toLowerCase();
+  if (typeof value === 'boolean') return value ? 'running' : 'idle';
+  const text = String(value ?? '').trim().toLowerCase();
+  if (WARNING_STATES.some((state) => text.includes(state))) return 'warning';
+  if (text.includes('run') || text === 'on' || text === '1') return 'running';
+  if (FALSE_STATES.has(text)) return 'idle';
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric > 0 ? 'running' : 'idle';
+  return 'running';
+}
+
+function formatNumber(value) {
+  if (value == null) return '--';
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return String(value);
+  if (Number.isInteger(numeric)) return String(numeric);
+  return numeric.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function formatPointText(binding, pointValue) {
+  if (!pointValue) return null;
+  const mapped = resolveMappedValue(binding, pointValue.value);
+  if (mapped !== undefined) return mapped;
+  const template = binding.format || '{value}';
+  return template
+    .replaceAll('{value}', formatNumber(pointValue.value))
+    .replaceAll('{unit}', pointValue.unit || '')
+    .replaceAll('{tag}', pointValue.tag || binding.tag)
+    .replaceAll('{quality}', pointValue.quality || '');
+}
+
+function levelFraction(binding, value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return null;
+  const min = Number.isFinite(binding.min) ? binding.min : 0;
+  const max = Number.isFinite(binding.max) ? binding.max : 100;
+  if (max <= min) return 0;
+  return clamp((numeric - min) / (max - min), 0, 1);
+}
+
+function angleFromPoint(binding, value) {
+  const mapped = resolveMappedValue(binding, value);
+  if (mapped !== undefined) {
+    const angle = Number.parseFloat(mapped);
+    return Number.isFinite(angle) ? angle : 0;
+  }
+  const angle = Number.parseFloat(value);
+  return Number.isFinite(angle) ? angle : 0;
+}
+
+function lightenColor(color, amount) {
+  const base = new THREE.Color(color);
+  return `#${base.lerp(new THREE.Color(0xffffff), amount).getHexString()}`;
+}
+
+
 export class SceneRenderer {
   constructor(container, callbacks = {}) {
     this.container = container;
@@ -67,6 +186,8 @@ export class SceneRenderer {
     this.flowSources = [];
     this.flowParticles = [];
     this.flowPoints = null;
+    this.elementViews = new Map();
+    this.pointValues = {};
     this.selectionHelper = null;
     this.cameraTween = null;
     this._raf = null;
@@ -302,6 +423,7 @@ export class SceneRenderer {
     this.sceneData = sceneData;
     this.settings = { ...this.settings, ...(options.settings || {}) };
     this.hiddenLayers = new Set(options.hiddenLayers || []);
+    this.pointValues = options.pointValues || this.pointValues || {};
     this.selectedLayerId = null;
     this.clearContent();
 
@@ -331,6 +453,7 @@ export class SceneRenderer {
     this._applyElevation();
     this._applyDepth();
     this._applyVisibility();
+    this.applyPointValues(this.pointValues);
     this._updateMetrics();
     this.frameScene(false);
     this.selectLayer(options.selectedLayerId || null, null, false);
@@ -367,6 +490,7 @@ export class SceneRenderer {
     this.labelObjects = [];
     this.flowSources = [];
     this.flowParticles = [];
+    this.elementViews.clear();
   }
 
   _buildSolid(element, layer, layerGroup) {
@@ -431,6 +555,8 @@ export class SceneRenderer {
     const topMaterial = makeMaterial(element.topColor || element.color);
     const sideMaterial = makeMaterial(element.color);
     sideMaterial.roughness = Math.min(1, sideMaterial.roughness + 0.08);
+    const meshes = [];
+    const materials = [topMaterial, sideMaterial];
 
     for (const solid of element.solids) {
       if (!solid.outer || solid.outer.length < 3) continue;
@@ -464,6 +590,7 @@ export class SceneRenderer {
       mesh.name = element.name || element.id;
       this.allMeshes.push(mesh);
       this.depthMeshes.push(mesh);
+      meshes.push(mesh);
       pivot.add(mesh);
 
       if (element.material !== 'emissive' && !isTransparent) {
@@ -481,9 +608,20 @@ export class SceneRenderer {
       }
     }
 
-    if (element.spin) {
-      pivot.userData.spinSpeed = 1.4 + (element.id.length % 7) * 0.22;
+    if (element.spin || element.bindings?.spin) {
+      const spinSpeed = 1.4 + (element.id.length % 7) * 0.22;
+      pivot.userData.spinSpeed = element.spin ? spinSpeed : 0;
+      pivot.userData.baseSpinSpeed = spinSpeed;
       this.spinGroups.push(pivot);
+    }
+    if (meshes.length) {
+      this._registerElementView(element, layer, {
+        kind: 'solid',
+        object: pivot,
+        pivot,
+        meshes,
+        materials,
+      });
     }
   }
 
@@ -548,16 +686,27 @@ export class SceneRenderer {
     this.allMeshes.push(mesh);
     layerGroup.add(mesh);
 
-    if (element.flow) {
-      this.flowSources.push({
+    const flowSources = [];
+    if (element.flow || element.bindings?.flow) {
+      const source = {
         curve,
         layerId: layer.id,
         baseElevation: element.elevation,
         status: element.status,
         radius,
         length: curve.getLength(),
-      });
+        enabled: true,
+      };
+      this.flowSources.push(source);
+      flowSources.push(source);
     }
+    this._registerElementView(element, layer, {
+      kind: 'stroke',
+      object: mesh,
+      meshes: [mesh],
+      materials: [material],
+      flowSources,
+    });
   }
 
   _buildLabel(element, layer, layerGroup) {
@@ -597,6 +746,187 @@ export class SceneRenderer {
     this.elevationItems.push({ object, baseElevation: element.elevation });
     this.labelObjects.push({ object, layerId: layer.id });
     layerGroup.add(object);
+    this._registerElementView(element, layer, {
+      kind: 'label',
+      object,
+      meshes: [],
+      materials: [],
+      label: { object, div, textNode: text },
+    });
+  }
+
+  _registerElementView(element, layer, data) {
+    this.elementViews.set(element.id, {
+      element,
+      layerId: layer.id,
+      kind: data.kind,
+      object: data.object,
+      pivot: data.pivot || null,
+      meshes: data.meshes || [],
+      materials: data.materials || [],
+      label: data.label || null,
+      flowSources: data.flowSources || [],
+      bindingVisible: true,
+    });
+  }
+
+  /**
+   * Apply a map of tag -> PointValue to all parsed SVG bindings. This runs on
+   * the initial load and on every point event without rebuilding geometry.
+   */
+  applyPointValues(values) {
+    this.pointValues = values || {};
+    for (const view of this.elementViews.values()) {
+      const bindings = view.element?.bindings;
+      if (!bindings) continue;
+      for (const [property, binding] of Object.entries(bindings)) {
+        const pointValue = this.pointValues[binding.tag];
+        if (!pointValue) continue;
+        if (String(pointValue.quality || '').toUpperCase() === 'BAD') continue;
+        const value = pointValue.value;
+        switch (property) {
+          case 'color':
+            this._applyColorBinding(view, binding, value);
+            break;
+          case 'visible':
+            this._applyVisibleBinding(view, binding, value);
+            break;
+          case 'text':
+            this._applyTextBinding(view, binding, pointValue);
+            break;
+          case 'status':
+            this._applyStatusBinding(view, binding, value);
+            break;
+          case 'spin':
+            this._applySpinBinding(view, binding, value);
+            break;
+          case 'flow':
+            this._applyFlowBinding(view, binding, value);
+            break;
+          case 'level':
+            this._applyLevelBinding(view, binding, value);
+            break;
+          case 'angle':
+            this._applyAngleBinding(view, binding, value);
+            break;
+          case 'opacity':
+            this._applyOpacityBinding(view, binding, value);
+            break;
+          default:
+            break;
+        }
+      }
+    }
+    this._applyDepth();
+    this._applyVisibility();
+  }
+
+  _applyColorBinding(view, binding, value) {
+    const color = colorFromPoint(binding, value, view.element.color || '#8a99a6');
+    if (!color) return;
+    view.materials.forEach((material, index) => {
+      const applied = view.kind === 'solid' && index === 0 ? lightenColor(color, 0.14) : color;
+      material.color?.set(applied);
+      if (view.element.material === 'emissive' && material.emissive) {
+        material.emissive.set(applied);
+      }
+    });
+    if (view.label) {
+      view.label.div.style.setProperty('--label-color', color);
+    }
+  }
+
+  _applyVisibleBinding(view, binding, value) {
+    const mapped = resolveMappedValue(binding, value);
+    view.bindingVisible = mapped === undefined ? truthy(value) : truthy(mapped);
+    if (view.object) {
+      view.object.visible = view.bindingVisible;
+      view.object.userData.bindingVisible = view.bindingVisible;
+    }
+  }
+
+  _applyTextBinding(view, binding, pointValue) {
+    if (!view.label) return;
+    const nextText = formatPointText(binding, pointValue);
+    if (nextText == null) return;
+    view.label.textNode.textContent = nextText;
+    view.label.object.userData.labelWidth = null;
+    view.label.object.userData.labelHeight = null;
+  }
+
+  _applyStatusBinding(view, binding, value) {
+    const status = statusFromPoint(binding, value);
+    for (const material of view.materials) {
+      let entry = this.statusMaterials.find((item) => item.material === material);
+      if (!entry) {
+        entry = {
+          material,
+          base: view.element.material === 'emissive' ? 0.9 : 0.2,
+          status,
+          phase: this.statusMaterials.length * 0.7,
+        };
+        this.statusMaterials.push(entry);
+      }
+      entry.status = status;
+      entry.dynamic = true;
+      if (status === 'warning') material.emissive?.setHex(0xffb44c);
+      else if (status === 'running') material.emissive?.setHex(0x4fd6c2);
+      else material.emissiveIntensity = 0;
+    }
+    if (view.label) {
+      view.label.div.classList.toggle('scene-label--warning', status === 'warning');
+      view.label.div.classList.toggle('scene-label--running', status === 'running');
+    }
+  }
+
+  _applySpinBinding(view, binding, value) {
+    const pivot = view.pivot;
+    if (!pivot) return;
+    const base = pivot.userData.baseSpinSpeed || pivot.userData.spinSpeed || 1.4;
+    if (!pivot.userData.baseSpinSpeed) pivot.userData.baseSpinSpeed = base;
+    const active = truthy(value);
+    if (!active) {
+      pivot.userData.spinSpeed = 0;
+      return;
+    }
+    const numeric = Number(value);
+    pivot.userData.spinSpeed =
+      Number.isFinite(numeric) && numeric > 0
+        ? base * clamp(numeric / 1000, 0.25, 3)
+        : base;
+  }
+
+  _applyFlowBinding(view, binding, value) {
+    const active = truthy(value);
+    for (const source of view.flowSources) {
+      source.enabled = active;
+    }
+  }
+
+  _applyLevelBinding(view, binding, value) {
+    const fraction = levelFraction(binding, value);
+    if (fraction == null) return;
+    for (const mesh of view.meshes) {
+      mesh.userData.levelFactor = Math.max(fraction, 0.001);
+    }
+  }
+
+  _applyAngleBinding(view, binding, value) {
+    if (!view.pivot) return;
+    view.pivot.rotation.y = THREE.MathUtils.degToRad(angleFromPoint(binding, value));
+  }
+
+  _applyOpacityBinding(view, binding, value) {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return;
+    const opacity = clamp(numeric > 1 ? numeric / 100 : numeric, 0, 1);
+    view.materials.forEach((material) => {
+      material.opacity = opacity;
+      material.transparent = opacity < 1;
+    });
+    if (view.label) {
+      view.label.div.style.opacity = String(opacity);
+    }
   }
 
   _buildFlowParticles() {
@@ -609,6 +939,7 @@ export class SceneRenderer {
         if (particles.length >= MAX_PARTICLES) break;
         particles.push({
           curve: source.curve,
+          source,
           layerId: source.layerId,
           baseElevation: source.baseElevation,
           radius: source.radius,
@@ -665,7 +996,7 @@ export class SceneRenderer {
   _applyDepth() {
     const depth = this.settings.depth;
     for (const mesh of this.depthMeshes) {
-      mesh.scale.z = depth;
+      mesh.scale.z = depth * (mesh.userData.levelFactor ?? 1);
     }
   }
 
@@ -673,8 +1004,19 @@ export class SceneRenderer {
     for (const [layerId, group] of this.layerGroups) {
       group.visible = !this.hiddenLayers.has(layerId);
     }
+    for (const view of this.elementViews.values()) {
+      const visible = view.bindingVisible !== false;
+      if (view.kind === 'label') continue;
+      if (view.object) view.object.visible = visible;
+      view.meshes.forEach((mesh) => {
+        mesh.visible = visible;
+      });
+    }
     for (const { object, layerId } of this.labelObjects) {
-      object.visible = this.settings.labels && !this.hiddenLayers.has(layerId);
+      object.visible =
+        this.settings.labels &&
+        !this.hiddenLayers.has(layerId) &&
+        object.userData.bindingVisible !== false;
     }
     if (this.grid) this.grid.visible = this.settings.grid;
     if (this.rings) this.rings.visible = this.settings.grid;
@@ -1029,7 +1371,7 @@ export class SceneRenderer {
     const positions = this.flowPoints.geometry.attributes.position;
     for (let i = 0; i < this.flowParticles.length; i += 1) {
       const particle = this.flowParticles[i];
-      if (this.hiddenLayers.has(particle.layerId)) {
+      if (this.hiddenLayers.has(particle.layerId) || particle.source?.enabled === false) {
         positions.setXYZ(i, 0, -999, 0);
         continue;
       }
@@ -1047,6 +1389,13 @@ export class SceneRenderer {
 
   _updateStatus(elapsed) {
     for (const item of this.statusMaterials) {
+      if (!item.status || item.status === 'idle') {
+        item.material.emissiveIntensity = 0;
+        continue;
+      }
+      if (item.material.emissive && item.dynamic) {
+        item.material.emissive.set(item.status === 'warning' ? 0xffb44c : 0x4fd6c2);
+      }
       const pulse = 0.5 + 0.5 * Math.sin(elapsed * 2.6 + item.phase);
       const strength = item.status === 'warning' ? 1.05 : 0.55;
       item.material.emissiveIntensity = item.base + pulse * strength;

@@ -1789,7 +1789,453 @@ button {
   color: var(--amber);
 }
 
-/* --------------------------------------------------------------- statusbar */
+/* --------------------------------------------------------------- points */
+
+.point-bus-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 8px;
+  border: 1px solid rgba(79, 214, 194, 0.18);
+  border-radius: 3px;
+  background: rgba(79, 214, 194, 0.035);
+  color: #7f9ca4;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.point-bus-button:hover {
+  border-color: rgba(79, 214, 194, 0.4);
+  background: rgba(79, 214, 194, 0.08);
+  color: var(--cyan-bright);
+}
+
+.point-bus-button b {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(79, 214, 194, 0.1);
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.point-bus-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4d6571;
+}
+
+.point-bus-dot.is-live {
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(79, 214, 194, 0.9);
+  animation: point-blink 2s ease-in-out infinite;
+}
+
+@keyframes point-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.stage-point-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 3px;
+  border: 1px solid rgba(79, 214, 194, 0.15);
+  border-radius: 3px;
+  background: rgba(5, 14, 19, 0.54);
+  color: #6f8b98;
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+  transition: 160ms ease;
+}
+
+.stage-point-strip:hover {
+  border-color: rgba(79, 214, 194, 0.35);
+  background: rgba(7, 20, 26, 0.74);
+}
+
+.stage-point-strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  color: #8fb0b7;
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+}
+
+.stage-point-strip-title i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #536a75;
+}
+
+.stage-point-strip-title i.is-live {
+  background: var(--cyan);
+  box-shadow: 0 0 7px rgba(79, 214, 194, 0.9);
+}
+
+.stage-point-strip-title b {
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.stage-point-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 6px;
+  border-left: 1px solid rgba(58, 93, 104, 0.5);
+  white-space: nowrap;
+}
+
+.stage-point-name {
+  max-width: 90px;
+  overflow: hidden;
+  color: #68838f;
+  font-size: 7.5px;
+  text-overflow: ellipsis;
+}
+
+.stage-point-chip b {
+  color: #b8dcd8;
+  font-size: 8.5px;
+  font-weight: 500;
+}
+
+.stage-point-open {
+  padding: 2px 5px;
+  border: 1px solid rgba(79, 214, 194, 0.18);
+  border-radius: 2px;
+  color: #4f7e7a;
+  font-size: 6.5px;
+  letter-spacing: 0.1em;
+}
+
+.footer-points {
+  color: #4b6875;
+}
+
+.footer-points.is-live {
+  color: var(--cyan);
+}
+
+.points-drawer .ant-drawer-content {
+  border-left: 1px solid #243d47;
+  background:
+    radial-gradient(circle at 0 0, rgba(79, 214, 194, 0.055), transparent 38%),
+    #081118;
+}
+
+.points-drawer.ant-drawer-open .ant-drawer-content-wrapper {
+  transform: none !important;
+  transition: none !important;
+}
+
+.points-drawer.ant-drawer-open .ant-drawer-mask {
+  opacity: 1 !important;
+}
+
+.points-drawer .ant-drawer-header {
+  border-bottom: 1px solid #1b2d37;
+  background: #0a151d;
+}
+
+.points-drawer .ant-drawer-title {
+  color: #c8dce1;
+}
+
+.points-drawer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.points-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 12px;
+  overflow: auto;
+}
+
+.point-link-card {
+  padding: 10px 11px;
+  border: 1px solid #1c303a;
+  border-radius: 4px;
+  background:
+    linear-gradient(120deg, rgba(79, 214, 194, 0.045), transparent 55%),
+    #09141b;
+}
+
+.point-link-card.is-online {
+  border-color: rgba(79, 214, 194, 0.22);
+}
+
+.point-link-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.point-link-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #9dbdc3;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.point-link-title .anticon {
+  color: var(--cyan);
+}
+
+.point-link-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+  color: #4e6976;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+}
+
+.point-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 5px;
+}
+
+.point-quick-actions .ant-btn {
+  height: 28px;
+  font-size: 9px;
+}
+
+.point-sim-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #1b2d37;
+  border-radius: 3px;
+  background: #071118;
+}
+
+.point-sim-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.point-sim-row b {
+  color: #9db4bd;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.point-sim-row small {
+  color: #4f6975;
+  font-size: 8px;
+}
+
+.point-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.point-row {
+  padding: 9px 10px;
+  border: 1px solid #1a2c36;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, rgba(79, 214, 194, 0.035), transparent 45%),
+    #071118;
+}
+
+.point-row.is-bad {
+  border-color: rgba(255, 122, 107, 0.28);
+}
+
+.point-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.point-tag {
+  overflow: hidden;
+  color: #7d9ba6;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.point-quality {
+  padding: 1px 4px;
+  border: 1px solid rgba(79, 214, 194, 0.18);
+  border-radius: 2px;
+  color: #6b998f;
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+}
+
+.point-quality.quality-bad {
+  border-color: rgba(255, 122, 107, 0.28);
+  color: #ff8f81;
+}
+
+.point-quality.quality-uncertain {
+  border-color: rgba(233, 180, 76, 0.24);
+  color: var(--amber);
+}
+
+.point-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.point-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.point-label {
+  color: #b6cbd1;
+  font-size: 11px;
+}
+
+.point-value {
+  color: #edf9f6;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1.2;
+  text-shadow: 0 0 14px rgba(79, 214, 194, 0.12);
+}
+
+.point-control {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.point-slider {
+  width: 100%;
+  max-width: 210px;
+}
+
+.point-slider .ant-slider {
+  margin: 3px 4px 0;
+}
+
+.point-range {
+  display: block;
+  margin-top: -1px;
+  color: #435e6a;
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  text-align: right;
+}
+
+.point-select {
+  width: 132px;
+}
+
+.point-input {
+  width: 140px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.point-row-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+  color: #425f6a;
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.03em;
+}
+
+.point-row-foot span:last-child {
+  margin-left: auto;
+}
+
+.point-empty-hint {
+  color: #526b77;
+  font-size: 9px;
+}
+
+.point-api-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px dashed #20343e;
+  border-radius: 3px;
+  background: #061016;
+}
+
+.point-api-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+  color: #6f8c98;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.point-api-box code {
+  overflow: hidden;
+  color: #55757f;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.point-api-box code:first-of-type {
+  color: #7fb5aa;
+}
+
 
 .statusbar {
   display: flex;

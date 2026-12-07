@@ -46,6 +46,35 @@ export const api = {
   imageUrl(id) {
     return `${API_BASE}/samples/${encodeURIComponent(id)}/image`;
   },
+  pointValues() {
+    return request('/points/values');
+  },
+  points() {
+    return request('/points');
+  },
+  writePoint(tag, value, options = {}) {
+    return request(`/points/${encodeURIComponent(tag)}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        value,
+        quality: options.quality,
+        source: options.source || 'hmi',
+      }),
+    });
+  },
+  writePoints(values, options = {}) {
+    return request('/points/values', {
+      method: 'POST',
+      body: JSON.stringify({
+        values,
+        quality: options.quality,
+        source: options.source || 'hmi',
+      }),
+    });
+  },
+  pointStreamUrl() {
+    return `${API_BASE}/points/stream`;
+  },
 };
 
 export { API_BASE };

@@ -1,9 +1,11 @@
 package com.svg2three.svg;
 
 import com.svg2three.scene.model.SceneDocument;
+import com.svg2three.scene.model.SceneDocument.Binding;
 import com.svg2three.scene.model.SceneDocument.Element;
 import com.svg2three.scene.model.SceneDocument.Layer;
 import com.svg2three.scene.model.SceneDocument.Point;
+import com.svg2three.scene.model.SceneDocument.PointSpec;
 import com.svg2three.scene.model.SceneDocument.Solid;
 import com.svg2three.scene.model.SceneDocument.Stats;
 import com.svg2three.scene.model.SceneDocument.Viewport;
@@ -24,6 +26,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,6 +54,7 @@ public final class SvgParser {
     private final String description;
     private final List<String> warnings = new ArrayList<>();
     private final List<LayerBuilder> layerBuilders = new ArrayList<>();
+    private final Map<String, PointSpec> pointSpecs = new LinkedHashMap<>();
     private final Map<String, String> gradients = new HashMap<>();
     private final Set<String> usedIds = new HashSet<>();
     private int generatedId;
@@ -132,6 +136,7 @@ public final class SvgParser {
         int devices = 0;
         int pipes = 0;
         int valves = 0;
+        int bindings = 0;
         int index = 0;
         for (LayerBuilder builder : layerBuilders) {
             List<Element> elements = List.copyOf(builder.elements);
@@ -158,6 +163,7 @@ public final class SvgParser {
                 if ("valve".equals(element.role())) {
                     valves++;
                 }
+                bindings += element.bindings() == null ? 0 : element.bindings().size();
                 if (color == null && element.color() != null) {
                     color = element.color();
                 }
@@ -175,7 +181,7 @@ public final class SvgParser {
         }
 
         int total = solids + strokes + labels;
-        Stats stats = new Stats(layers.size(), solids, strokes, labels, total, devices, pipes, valves);
+        Stats stats = new Stats(layers.size(), solids, strokes, labels, total, devices, pipes, valves, bindings);
         Viewport viewport = new Viewport(
                 round(viewBoxWidth * scale),
                 round(viewBoxHeight * scale),
@@ -199,6 +205,7 @@ public final class SvgParser {
                 layers,
                 stats,
                 List.copyOf(warnings),
+                List.copyOf(pointSpecs.values()),
                 elapsed
         );
     }
@@ -421,6 +428,7 @@ public final class SvgParser {
         double depth = Math.max(0.02, style.depth);
         String name = safeName(element, style);
         String role = style.role == null ? "part" : style.role;
+        Map<String, Binding> bindings = buildBindings(style);
         layer.elements.add(new Element(
                 uniqueId(safeId(element, "solid")),
                 name,
@@ -441,7 +449,8 @@ public final class SvgParser {
                 style.flow,
                 style.spin,
                 style.status,
-                role
+                role,
+                bindings
         ));
         layer.material = layer.material == null ? material : layer.material;
     }
@@ -476,6 +485,7 @@ public final class SvgParser {
         String role = style.role == null ? "part" : style.role;
         String id = uniqueId(safeId(element, "stroke") + (part > 0 ? "-" + part : ""));
         double elevation = style.elevation + Math.min(0.05, radius * 0.2);
+        Map<String, Binding> bindings = buildBindings(style);
         layer.elements.add(new Element(
                 id,
                 safeName(element, style),
@@ -496,7 +506,8 @@ public final class SvgParser {
                 style.flow || "pipe".equals(role),
                 style.spin,
                 style.status,
-                role
+                role,
+                bindings
         ));
         if (layer.color == null) {
             layer.color = color;
@@ -521,6 +532,7 @@ public final class SvgParser {
                 ? style.elevation
                 : style.elevation + style.depth + 0.3;
         String align = style.textAnchor == null ? "start" : style.textAnchor;
+        Map<String, Binding> bindings = buildBindings(style);
         layer.elements.add(Element.labelled(
                 uniqueId(safeId(element, "label")),
                 safeName(element, style),
@@ -532,8 +544,149 @@ public final class SvgParser {
                 round(elevation),
                 color,
                 style.role,
-                style.status
+                style.status,
+                bindings
         ));
+    }
+
+    private Map<String, Binding> buildBindings(Style style) {
+        Map<String, Binding> bindings = new LinkedHashMap<>();
+        addBinding(bindings, style, "color", style.bindColor, null, style.colorMap);
+        addBinding(bindings, style, "visible", style.bindVisible, null, style.visibleMap);
+        addBinding(bindings, style, "text", style.bindText,
+                isBlank(style.textFormat) ? "{value}" : style.textFormat, style.textMap);
+        addBinding(bindings, style, "status", style.bindStatus, null, style.statusMap);
+        addBinding(bindings, style, "spin", style.bindSpin, null, null);
+        addBinding(bindings, style, "flow", style.bindFlow, null, null);
+        addBinding(bindings, style, "level", style.bindLevel, null, null);
+        addBinding(bindings, style, "angle", style.bindAngle, null, style.angleMap);
+        addBinding(bindings, style, "opacity", style.bindOpacity, null, null);
+        return bindings;
+    }
+
+    private void addBinding(Map<String, Binding> bindings, Style style, String property, String tag,
+                            String format, Map<String, String> valueMap) {
+        if (isBlank(tag)) {
+            return;
+        }
+        Map<String, String> map = valueMap == null || valueMap.isEmpty()
+                ? null
+                : new LinkedHashMap<>(valueMap);
+        Binding binding = new Binding(
+                tag.trim(),
+                format,
+                map,
+                style.rangeExplicit ? style.rangeMin : null,
+                style.rangeExplicit ? style.rangeMax : null
+        );
+        bindings.put(property, binding);
+        registerPoint(binding, style, property);
+    }
+
+    private void registerPoint(Binding binding, Style style, String property) {
+        String tag = binding.tag();
+        PointSpec existing = pointSpecs.get(tag);
+        LinkedHashSet<String> states = new LinkedHashSet<>();
+        if (existing != null && existing.states() != null) {
+            states.addAll(existing.states());
+        }
+        if (binding.valueMap() != null) {
+            for (String key : binding.valueMap().keySet()) {
+                if (!looksLikeRange(key)) {
+                    states.add(key);
+                }
+            }
+        }
+
+        Object fallbackDefault = defaultPointValue(property);
+        Object defaultValue;
+        if (style.pointDefaultExplicit) {
+            defaultValue = style.pointDefault;
+        } else if (existing != null && existing.defaultValue() != null) {
+            defaultValue = existing.defaultValue();
+        } else {
+            defaultValue = fallbackDefault;
+        }
+
+        String inferredType = inferPointType(defaultValue, states);
+        String type;
+        if (!isBlank(style.pointType)) {
+            type = style.pointType;
+        } else if (style.pointDefaultExplicit) {
+            type = inferredType;
+        } else if (existing != null && !isBlank(existing.type())) {
+            type = existing.type();
+        } else {
+            type = inferredType;
+        }
+
+        String label = firstNonBlank(style.pointLabel,
+                existing == null ? null : existing.label(), tag);
+        String unit = firstNonBlank(style.pointUnit,
+                existing == null ? null : existing.unit(), "");
+        Double min = binding.min();
+        Double max = binding.max();
+        if (min == null && existing != null) {
+            min = existing.min();
+        }
+        if (max == null && existing != null) {
+            max = existing.max();
+        }
+        if (min == null && "level".equals(property)) {
+            min = 0.0;
+        }
+        if (max == null && "level".equals(property)) {
+            max = 100.0;
+        }
+
+        pointSpecs.put(tag, new PointSpec(
+                tag,
+                label,
+                type,
+                unit,
+                defaultValue,
+                min,
+                max,
+                List.copyOf(states)
+        ));
+    }
+
+    private static boolean looksLikeRange(String key) {
+        return key != null && key.contains("..");
+    }
+
+    private static Object defaultPointValue(String property) {
+        return switch (property) {
+            case "opacity" -> 100.0;
+            case "text", "level", "angle" -> 0.0;
+            default -> false;
+        };
+    }
+
+    private static String inferPointType(Object defaultValue, Set<String> states) {
+        if (defaultValue instanceof Boolean) {
+            return "boolean";
+        }
+        if (defaultValue instanceof Number) {
+            return "number";
+        }
+        if (states.isEmpty()) {
+            return "string";
+        }
+        boolean allBoolean = states.stream().allMatch(value ->
+                "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value));
+        if (allBoolean) {
+            return "boolean";
+        }
+        boolean allNumeric = states.stream().allMatch(value -> {
+            try {
+                Double.parseDouble(value);
+                return true;
+            } catch (NumberFormatException ex) {
+                return false;
+            }
+        });
+        return allNumeric ? "number" : "string";
     }
 
     private List<Solid> buildSolids(List<Contour> contours, Transform2D transform) {
@@ -1202,6 +1355,29 @@ public final class SvgParser {
         private boolean label = true;
         private String status;
         private String name;
+        private String bindColor;
+        private String bindVisible;
+        private String bindText;
+        private String bindSpin;
+        private String bindFlow;
+        private String bindStatus;
+        private String bindLevel;
+        private String bindAngle;
+        private String bindOpacity;
+        private Map<String, String> colorMap = new LinkedHashMap<>();
+        private Map<String, String> visibleMap = new LinkedHashMap<>();
+        private Map<String, String> textMap = new LinkedHashMap<>();
+        private Map<String, String> statusMap = new LinkedHashMap<>();
+        private Map<String, String> angleMap = new LinkedHashMap<>();
+        private String textFormat;
+        private boolean rangeExplicit;
+        private double rangeMin = 0;
+        private double rangeMax = 100;
+        private String pointLabel;
+        private String pointUnit;
+        private String pointType;
+        private Object pointDefault;
+        private boolean pointDefaultExplicit;
 
         private Style() {
         }
@@ -1232,6 +1408,29 @@ public final class SvgParser {
             copy.label = label;
             copy.status = status;
             copy.name = name;
+            copy.bindColor = bindColor;
+            copy.bindVisible = bindVisible;
+            copy.bindText = bindText;
+            copy.bindSpin = bindSpin;
+            copy.bindFlow = bindFlow;
+            copy.bindStatus = bindStatus;
+            copy.bindLevel = bindLevel;
+            copy.bindAngle = bindAngle;
+            copy.bindOpacity = bindOpacity;
+            copy.colorMap = new LinkedHashMap<>(colorMap);
+            copy.visibleMap = new LinkedHashMap<>(visibleMap);
+            copy.textMap = new LinkedHashMap<>(textMap);
+            copy.statusMap = new LinkedHashMap<>(statusMap);
+            copy.angleMap = new LinkedHashMap<>(angleMap);
+            copy.textFormat = textFormat;
+            copy.rangeExplicit = rangeExplicit;
+            copy.rangeMin = rangeMin;
+            copy.rangeMax = rangeMax;
+            copy.pointLabel = pointLabel;
+            copy.pointUnit = pointUnit;
+            copy.pointType = pointType;
+            copy.pointDefault = pointDefault;
+            copy.pointDefaultExplicit = pointDefaultExplicit;
             return copy;
         }
 
@@ -1383,6 +1582,95 @@ public final class SvgParser {
             if (element.hasAttribute("data-hidden")) {
                 style.hidden = parseBoolean(element.getAttribute("data-hidden"), false);
             }
+
+            // Point-value bindings. These inherit down the SVG tree so a
+            // group-level binding applies to every generated 3D element.
+            String bindColorAttr = element.getAttribute("data-bind-color");
+            if (!isBlank(bindColorAttr)) {
+                style.bindColor = bindColorAttr.trim();
+            }
+            String bindVisibleAttr = element.getAttribute("data-bind-visible");
+            if (!isBlank(bindVisibleAttr)) {
+                style.bindVisible = bindVisibleAttr.trim();
+            }
+            String bindTextAttr = element.getAttribute("data-bind-text");
+            if (!isBlank(bindTextAttr)) {
+                style.bindText = bindTextAttr.trim();
+            }
+            String bindSpinAttr = element.getAttribute("data-bind-spin");
+            if (!isBlank(bindSpinAttr)) {
+                style.bindSpin = bindSpinAttr.trim();
+            }
+            String bindFlowAttr = element.getAttribute("data-bind-flow");
+            if (!isBlank(bindFlowAttr)) {
+                style.bindFlow = bindFlowAttr.trim();
+            }
+            String bindStatusAttr = element.getAttribute("data-bind-status");
+            if (!isBlank(bindStatusAttr)) {
+                style.bindStatus = bindStatusAttr.trim();
+            }
+            String bindLevelAttr = element.getAttribute("data-bind-level");
+            if (!isBlank(bindLevelAttr)) {
+                style.bindLevel = bindLevelAttr.trim();
+            }
+            String bindAngleAttr = element.getAttribute("data-bind-angle");
+            if (!isBlank(bindAngleAttr)) {
+                style.bindAngle = bindAngleAttr.trim();
+            }
+            String bindOpacityAttr = element.getAttribute("data-bind-opacity");
+            if (!isBlank(bindOpacityAttr)) {
+                style.bindOpacity = bindOpacityAttr.trim();
+            }
+
+            String colorMapAttr = element.getAttribute("data-color-map");
+            if (!isBlank(colorMapAttr)) {
+                style.colorMap = parseValueMap(colorMapAttr);
+            }
+            String visibleMapAttr = element.getAttribute("data-visible-map");
+            if (!isBlank(visibleMapAttr)) {
+                style.visibleMap = parseValueMap(visibleMapAttr);
+            }
+            String textMapAttr = element.getAttribute("data-text-map");
+            if (!isBlank(textMapAttr)) {
+                style.textMap = parseValueMap(textMapAttr);
+            }
+            String statusMapAttr = element.getAttribute("data-status-map");
+            if (!isBlank(statusMapAttr)) {
+                style.statusMap = parseValueMap(statusMapAttr);
+            }
+            String angleMapAttr = element.getAttribute("data-angle-map");
+            if (!isBlank(angleMapAttr)) {
+                style.angleMap = parseValueMap(angleMapAttr);
+            }
+            String textFormatAttr = element.getAttribute("data-text-format");
+            if (!isBlank(textFormatAttr)) {
+                style.textFormat = textFormatAttr;
+            }
+            String rangeAttr = element.getAttribute("data-range");
+            if (!isBlank(rangeAttr)) {
+                double[] range = TransformParser.numbers(rangeAttr);
+                if (range.length >= 2) {
+                    style.rangeMin = Math.min(range[0], range[1]);
+                    style.rangeMax = Math.max(range[0], range[1]);
+                    style.rangeExplicit = true;
+                }
+            }
+            String pointLabelAttr = element.getAttribute("data-point-label");
+            if (!isBlank(pointLabelAttr)) {
+                style.pointLabel = pointLabelAttr.trim();
+            }
+            String pointUnitAttr = element.getAttribute("data-point-unit");
+            if (!isBlank(pointUnitAttr)) {
+                style.pointUnit = pointUnitAttr.trim();
+            }
+            String pointTypeAttr = element.getAttribute("data-point-type");
+            if (!isBlank(pointTypeAttr)) {
+                style.pointType = pointTypeAttr.trim();
+            }
+            if (element.hasAttribute("data-default-value")) {
+                style.pointDefault = parsePointValue(element.getAttribute("data-default-value"));
+                style.pointDefaultExplicit = true;
+            }
             return style;
         }
 
@@ -1397,6 +1685,43 @@ public final class SvgParser {
             }
             if (!element.hasAttribute("data-material")) {
                 material = materialForRole(role);
+            }
+        }
+
+        private static Map<String, String> parseValueMap(String raw) {
+            Map<String, String> result = new LinkedHashMap<>();
+            if (raw == null) {
+                return result;
+            }
+            for (String part : raw.split(";")) {
+                int colon = part.indexOf(':');
+                if (colon <= 0) {
+                    continue;
+                }
+                String key = part.substring(0, colon).trim();
+                String value = part.substring(colon + 1).trim();
+                if (!key.isEmpty() && !value.isEmpty()) {
+                    result.put(key, value);
+                }
+            }
+            return result;
+        }
+
+        private static Object parsePointValue(String raw) {
+            if (raw == null) {
+                return "";
+            }
+            String value = raw.trim();
+            if ("true".equalsIgnoreCase(value)) {
+                return true;
+            }
+            if ("false".equalsIgnoreCase(value)) {
+                return false;
+            }
+            try {
+                return Double.parseDouble(value);
+            } catch (NumberFormatException ignored) {
+                return value;
             }
         }
 

@@ -27,6 +27,19 @@ function StageStat({ label, value, accent }) {
   );
 }
 
+function compactPointValue(pointValue) {
+  if (!pointValue) return '—';
+  const value = pointValue.value;
+  let text;
+  if (typeof value === 'boolean') text = value ? 'ON' : 'OFF';
+  else if (typeof value === 'number') {
+    text = Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  } else {
+    text = String(value ?? '—');
+  }
+  return pointValue.unit ? `${text} ${pointValue.unit}` : text;
+}
+
 export default function SceneViewport({
   scene,
   sample,
@@ -36,6 +49,10 @@ export default function SceneViewport({
   selectedLayerId,
   hiddenLayers,
   metrics,
+  pointValues,
+  pointsConnected,
+  pointsCount,
+  onOpenPoints,
   onSelectLayer,
   onMetrics,
   onReady,
@@ -45,6 +62,7 @@ export default function SceneViewport({
   const rendererRef = useRef(null);
   const settingsRef = useRef(settings);
   const hiddenLayersRef = useRef(hiddenLayers);
+  const pointValuesRef = useRef(pointValues || {});
   const callbacksRef = useRef({ onSelectLayer, onMetrics });
   const [activeView, setActiveView] = useState('iso');
 
@@ -59,6 +77,10 @@ export default function SceneViewport({
   useEffect(() => {
     hiddenLayersRef.current = hiddenLayers;
   }, [hiddenLayers]);
+
+  useEffect(() => {
+    pointValuesRef.current = pointValues || {};
+  }, [pointValues]);
 
   useEffect(() => {
     if (!containerRef.current) return undefined;
@@ -82,8 +104,13 @@ export default function SceneViewport({
     rendererRef.current.loadScene(scene, {
       settings: settingsRef.current,
       hiddenLayers: [...hiddenLayersRef.current],
+      pointValues: pointValuesRef.current,
     });
   }, [scene]);
+
+  useEffect(() => {
+    rendererRef.current?.applyPointValues(pointValues || {});
+  }, [pointValues]);
 
   useEffect(() => {
     rendererRef.current?.updateSettings(settings);
@@ -118,6 +145,11 @@ export default function SceneViewport({
   const stats = scene?.stats;
   const tags = sample?.tags || ['CUSTOM SVG', 'LIVE EXTRUDE'];
   const code = sample?.code || 'CUSTOM-01';
+  const boundPoints = scene?.points || [];
+  const livePoints = boundPoints
+    .map((spec) => ({ spec, pointValue: pointValues?.[spec.tag] }))
+    .filter((item) => item.pointValue)
+    .slice(0, 3);
 
   return (
     <section className={`viewport-stage${loading ? ' is-compiling' : ''}`} ref={stageRef}>
@@ -141,6 +173,22 @@ export default function SceneViewport({
                   <span key={tag}>{tag}</span>
                 ))}
               </div>
+              {livePoints.length > 0 && (
+                <button type="button" className="stage-point-strip" onClick={onOpenPoints}>
+                  <span className="stage-point-strip-title">
+                    <i className={pointsConnected ? 'is-live' : ''} />
+                    POINT BUS
+                    <b>{pointsCount || boundPoints.length}</b>
+                  </span>
+                  {livePoints.map(({ spec, pointValue }) => (
+                    <span className="stage-point-chip" key={spec.tag} title={spec.tag}>
+                      <span className="stage-point-name">{spec.label || spec.tag}</span>
+                      <b>{compactPointValue(pointValue)}</b>
+                    </span>
+                  ))}
+                  <span className="stage-point-open">OPEN</span>
+                </button>
+              )}
             </div>
 
             <div className="stage-stats">
@@ -172,8 +220,9 @@ export default function SceneViewport({
 
           <div className="stage-telemetry">
             <span>
-              <i className="is-good" /> REALTIME
+              <i className={pointsConnected ? 'is-good' : ''} /> {pointsConnected ? 'LIVE' : 'LINKING'}
             </span>
+            <span>POINTS {pointsCount || boundPoints.length}</span>
             <span>TRI {metrics?.triangles?.toLocaleString('en-US') || '—'}</span>
             <span>PARSE {scene.parseTimeMs}MS</span>
           </div>

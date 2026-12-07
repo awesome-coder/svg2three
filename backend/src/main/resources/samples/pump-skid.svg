@@ -17,7 +17,9 @@
     <rect x="636" y="368" width="518" height="204" rx="12" fill="none" stroke="#60798b" stroke-width="3"/>
   </g>
 
-  <g data-layer="pipes" data-role="pipe" data-name="工艺管路" data-color="#8fb0c3" data-depth="0.38" data-elevation="1.32" data-material="metal" data-flow="true">
+  <g data-layer="pipes" data-role="pipe" data-name="工艺管路" data-color="#8fb0c3" data-depth="0.38" data-elevation="1.32" data-material="metal" data-flow="true"
+     data-bind-flow="HEADER_FLOW" data-default-value="true" data-point-label="工艺管路流动" data-point-type="boolean"
+     data-bind-color="HEADER_FLOW" data-color-map="true:#8fb0c3;false:#586b78">
     <path d="M138 198 H1062" fill="none" stroke="#8fb0c3" stroke-width="24" data-name="入口集管" data-flow="true"/>
     <path d="M330 198 V362" fill="none" stroke="#8fb0c3" stroke-width="16" data-name="A 泵吸入支管"/>
     <path d="M740 198 V362" fill="none" stroke="#8fb0c3" stroke-width="16" data-name="B 泵吸入支管"/>
@@ -29,10 +31,13 @@
 
   <g data-layer="pump-a" data-role="device" data-name="P-101 主泵" data-color="#6e8b9d" data-depth="2.15" data-elevation="0.62" data-material="metal">
     <g transform="translate(330 470)">
-      <circle cx="0" cy="0" r="92" fill="#6e8b9d"/>
+      <circle cx="0" cy="0" r="92" fill="#6e8b9d"
+              data-bind-color="P101_STATUS" data-color-map="running:#6e8b9d;stopped:#4b5965;warning:#d29a3d"
+              data-default-value="running" data-point-label="P-101 状态" data-point-type="string"/>
       <circle cx="0" cy="0" r="74" fill="#4d6678"/>
       <circle cx="0" cy="0" r="58" fill="#263845"/>
-      <g data-role="detail" data-name="P-101 叶轮" data-depth="0.42" data-elevation="2.88" data-material="metal" data-spin="true">
+      <g data-role="detail" data-name="P-101 叶轮" data-depth="0.42" data-elevation="2.88" data-material="metal" data-spin="true"
+         data-bind-spin="P101_RUN" data-default-value="true" data-point-label="P-101 运行" data-point-type="boolean">
         <path d="M0,-9 C44,-32 70,-8 50,18 L12,9 Z
                  M9,0 C32,44 8,70 -18,50 L-9,12 Z
                  M0,9 C-44,32 -70,8 -50,-18 L-12,-9 Z
@@ -43,7 +48,8 @@
       <circle cx="0" cy="0" r="92" fill="none" stroke="#9ab3c2" stroke-width="3"/>
     </g>
     <g transform="translate(506 470)">
-      <rect x="-70" y="-51" width="140" height="102" rx="24" fill="#5d7587"/>
+      <rect x="-70" y="-51" width="140" height="102" rx="24" fill="#5d7587"
+            data-bind-color="P101_STATUS" data-color-map="running:#5d7587;stopped:#46525d;warning:#b58a3f"/>
       <circle cx="72" cy="0" r="40" fill="#465c6d"/>
       <circle cx="72" cy="0" r="27" fill="#2b3d4a"/>
       <rect x="-38" y="-60" width="66" height="20" rx="6" fill="#43596a"/>
@@ -52,14 +58,21 @@
       </g>
     </g>
     <rect x="414" y="438" width="26" height="64" rx="6" fill="#e0a33a" data-name="联轴器护罩"/>
+    <g data-role="glow" data-name="P-101 故障指示" data-depth="0.08" data-elevation="3.95" data-material="emissive"
+       data-bind-visible="P101_STATUS" data-visible-map="warning:true;running:false;stopped:false">
+      <circle cx="405" cy="390" r="9" fill="#ff7a6b"/>
+    </g>
   </g>
 
   <g data-layer="pump-b" data-role="device" data-name="P-102 主泵" data-color="#6e8b9d" data-depth="2.15" data-elevation="0.62" data-material="metal">
     <g transform="translate(740 470)">
-      <circle cx="0" cy="0" r="92" fill="#6e8b9d"/>
+      <circle cx="0" cy="0" r="92" fill="#6e8b9d"
+              data-bind-color="P102_STATUS" data-color-map="running:#6e8b9d;stopped:#4b5965;warning:#d29a3d"
+              data-default-value="running" data-point-label="P-102 状态" data-point-type="string"/>
       <circle cx="0" cy="0" r="74" fill="#4d6678"/>
       <circle cx="0" cy="0" r="58" fill="#263845"/>
-      <g data-role="detail" data-name="P-102 叶轮" data-depth="0.42" data-elevation="2.88" data-material="metal" data-spin="true">
+      <g data-role="detail" data-name="P-102 叶轮" data-depth="0.42" data-elevation="2.88" data-material="metal" data-spin="true"
+         data-bind-spin="P102_RUN" data-default-value="true" data-point-label="P-102 运行" data-point-type="boolean">
         <path d="M0,-9 C44,-32 70,-8 50,18 L12,9 Z
                  M9,0 C32,44 8,70 -18,50 L-9,12 Z
                  M0,9 C-44,32 -70,8 -50,-18 L-12,-9 Z
@@ -70,7 +83,8 @@
       <circle cx="0" cy="0" r="92" fill="none" stroke="#9ab3c2" stroke-width="3"/>
     </g>
     <g transform="translate(916 470)">
-      <rect x="-70" y="-51" width="140" height="102" rx="24" fill="#5d7587"/>
+      <rect x="-70" y="-51" width="140" height="102" rx="24" fill="#5d7587"
+            data-bind-color="P102_STATUS" data-color-map="running:#5d7587;stopped:#46525d;warning:#b58a3f"/>
       <circle cx="72" cy="0" r="40" fill="#465c6d"/>
       <circle cx="72" cy="0" r="27" fill="#2b3d4a"/>
       <rect x="-38" y="-60" width="66" height="20" rx="6" fill="#43596a"/>
@@ -79,6 +93,10 @@
       </g>
     </g>
     <rect x="824" y="438" width="26" height="64" rx="6" fill="#e0a33a" data-name="联轴器护罩"/>
+    <g data-role="glow" data-name="P-102 故障指示" data-depth="0.08" data-elevation="3.95" data-material="emissive"
+       data-bind-visible="P102_STATUS" data-visible-map="warning:true;running:false;stopped:false">
+      <circle cx="815" cy="390" r="9" fill="#ff7a6b"/>
+    </g>
   </g>
 
   <g data-layer="valves" data-role="valve" data-name="阀门组" data-color="#e0a33a" data-depth="0.95" data-elevation="1.82" data-material="painted">
@@ -111,7 +129,10 @@
     <rect x="930" y="262" width="112" height="132" rx="6" fill="#3f5769"/>
     <rect x="940" y="272" width="92" height="112" rx="3" fill="#2c404f"/>
     <rect x="940" y="272" width="92" height="22" rx="2" fill="#5b7688"/>
-    <g data-role="glow" data-name="运行指示灯" data-depth="0.12" data-elevation="3.4" data-material="emissive" data-status="running">
+    <g data-role="glow" data-name="运行指示灯" data-depth="0.12" data-elevation="3.4" data-material="emissive" data-status="running"
+       data-bind-color="MCC_STATUS" data-color-map="running:#57e0c6;stopped:#4f606c;fault:#ff7a6b"
+       data-default-value="running" data-point-label="MCC-01 状态" data-point-type="string"
+       data-bind-status="MCC_STATUS" data-status-map="running:running;stopped:idle;fault:warning">
       <circle cx="957" cy="283" r="5" fill="#57e0c6"/>
       <circle cx="976" cy="283" r="5" fill="#e9b44c"/>
       <circle cx="995" cy="283" r="5" fill="#7aa7d9"/>
@@ -164,5 +185,15 @@
     <text x="150" y="724" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="14" letter-spacing="3" fill="#6f8b9e" data-name="出口集管标注">DISCHARGE HEADER</text>
     <text x="1120" y="132" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="30" font-weight="700" letter-spacing="4" fill="#3f5a6c" text-anchor="end" data-label="false" data-name="场景标题">SKID-01</text>
     <text x="1120" y="156" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2" fill="#4e6c80" text-anchor="end" data-label="false" data-name="场景副标题">LUBE OIL PUMP SKID</text>
+    <text x="330" y="678" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#57e0c6" text-anchor="middle" data-name="P-101 转速"
+          data-bind-text="P101_RPM" data-text-format="{value} rpm" data-default-value="1480"
+          data-point-label="P-101 转速" data-point-unit="rpm" data-point-type="number">1480 rpm</text>
+    <text x="740" y="678" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#57e0c6" text-anchor="middle" data-name="P-102 转速"
+          data-bind-text="P102_RPM" data-text-format="{value} rpm" data-default-value="1465"
+          data-point-label="P-102 转速" data-point-unit="rpm" data-point-type="number">1465 rpm</text>
+    <text x="1120" y="678" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#8fa9ba" text-anchor="end" data-name="出口压力"
+          data-bind-text="DISCHARGE_PRESS" data-text-format="出口压力 {value} MPa" data-default-value="0.62"
+          data-point-label="出口压力" data-point-unit="MPa" data-point-type="number"
+          data-bind-color="DISCHARGE_PRESS" data-color-map="0..0.4:#ff7a6b;0.4..0.8:#57e0c6;0.8..1.2:#e9b44c">出口压力 0.62 MPa</text>
   </g>
 </svg>

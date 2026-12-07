@@ -14,9 +14,9 @@ if (-not $jar) {
 }
 
 if (-not $NoBrowser) {
-    Start-Process 'http://127.0.0.1:8080'
+    Start-Process 'http://127.0.0.1:8081'
 }
 
 Write-Host "Starting SVG Forge: $($jar.Name)" -ForegroundColor Cyan
-Write-Host 'Open http://127.0.0.1:8080  (Ctrl+C to stop)' -ForegroundColor DarkGray
-java -jar $jar.FullName --server.port=8080
+Write-Host 'Open http://127.0.0.1:8081  (Ctrl+C to stop)' -ForegroundColor DarkGray
+java -jar $jar.FullName --server.port=8081

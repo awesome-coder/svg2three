@@ -6,7 +6,7 @@ try {
         npm.cmd install --no-audit --no-fund
     }
     Write-Host 'Starting Vite on http://127.0.0.1:5173 ...' -ForegroundColor Cyan
-    Write-Host 'API requests are proxied to http://127.0.0.1:8080' -ForegroundColor DarkGray
+    Write-Host 'API requests are proxied to http://127.0.0.1:8081' -ForegroundColor DarkGray
     npm.cmd run dev
 } finally {
     Pop-Location

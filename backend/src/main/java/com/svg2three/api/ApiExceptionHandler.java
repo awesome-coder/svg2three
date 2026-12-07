@@ -18,9 +18,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException ex) {
+        String message = ex.getMessage() == null ? "请求参数不合法" : ex.getMessage();
+        String code = message.contains("SVG") || message.contains("path") ? "invalid_svg" : "invalid_request";
         return ResponseEntity.badRequest().body(Map.of(
-                "error", "invalid_svg",
-                "message", ex.getMessage() == null ? "SVG 无法解析" : ex.getMessage()
+                "error", code,
+                "message", message
         ));
     }
 

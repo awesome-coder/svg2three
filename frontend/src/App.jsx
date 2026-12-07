@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { App as AntApp, ConfigProvider, theme } from 'antd';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { App as AntApp, ConfigProvider, Drawer, theme } from 'antd';
 import HeaderBar from './components/HeaderBar.jsx';
 import SampleRail from './components/SampleRail.jsx';
 import SourceEditor from './components/SourceEditor.jsx';
 import SceneViewport from './components/SceneViewport.jsx';
 import LayerPanel from './components/LayerPanel.jsx';
 import ControlsPanel from './components/ControlsPanel.jsx';
+import PointsDrawer from './components/PointsDrawer.jsx';
+import { usePointStream } from './hooks/usePointStream.js';
 import { api, API_BASE } from './api.js';
 import { DEFAULT_VIEW_SETTINGS } from './constants.js';
 
@@ -26,6 +28,13 @@ function Workspace() {
   const [hiddenLayers, setHiddenLayers] = useState(new Set());
   const [selectedLayerId, setSelectedLayerId] = useState(null);
   const [metrics, setMetrics] = useState(null);
+  const [pointsOpen, setPointsOpen] = useState(false);
+  const {
+    values: pointValues,
+    connected: pointsConnected,
+    lastEventAt,
+    reload: reloadPoints,
+  } = usePointStream();
   const rendererRef = useRef(null);
   const requestRef = useRef(0);
   const bootedRef = useRef(false);
@@ -33,6 +42,21 @@ function Workspace() {
   const activeSample = sampleDetail?.summary || null;
   const dirty = Boolean(svgSource) && svgSource !== compiledSvg;
   const online = samples.length > 0 || Boolean(scene);
+  const scenePoints = scene?.points || [];
+  const effectivePointValues = useMemo(() => {
+    const defaults = {};
+    for (const spec of scenePoints) {
+      defaults[spec.tag] = {
+        tag: spec.tag,
+        value: spec.defaultValue,
+        quality: 'GOOD',
+        unit: spec.unit || '',
+        timestamp: 0,
+        source: 'scene-default',
+      };
+    }
+    return { ...defaults, ...pointValues };
+  }, [scenePoints, pointValues]);
 
   const loadSample = useCallback(
     async (id) => {
@@ -56,6 +80,7 @@ function Workspace() {
         const nextScene = await api.compileSample(id);
         if (requestRef.current !== requestId) return;
         setScene(nextScene);
+        reloadPoints();
       } catch (err) {
         if (requestRef.current !== requestId) return;
         setError(err.message || '场景加载失败');
@@ -64,7 +89,7 @@ function Workspace() {
         if (requestRef.current === requestId) setLoading(false);
       }
     },
-    [message]
+    [message, reloadPoints]
   );
 
   useEffect(() => {
@@ -129,6 +154,7 @@ function Workspace() {
             `SVG → 3D 编译完成 · ${nextScene.stats.totalElements} 个图元 / ${nextScene.stats.layers} 个图层`
           );
         }
+        reloadPoints();
       } catch (err) {
         if (requestRef.current !== requestId) return;
         setError(err.message || 'SVG 编译失败');
@@ -137,7 +163,7 @@ function Workspace() {
         if (requestRef.current === requestId) setLoading(false);
       }
     },
-    [activeSample?.name, activeSampleId, baselineSvg, message, sourceFileName]
+    [activeSample?.name, activeSampleId, baselineSvg, message, reloadPoints, sourceFileName]
   );
 
   const handleCompile = useCallback(() => {
@@ -198,6 +224,30 @@ function Workspace() {
 
   const resetSettings = useCallback(() => setSettings(DEFAULT_VIEW_SETTINGS), []);
 
+  const handleWritePoint = useCallback(
+    async (tag, value, options = {}) => {
+      try {
+        await api.writePoint(tag, value, options);
+        if (!pointsConnected) reloadPoints();
+      } catch (err) {
+        message.error(err.message || `点值 ${tag} 写入失败`);
+      }
+    },
+    [message, pointsConnected, reloadPoints]
+  );
+
+  const handleWritePoints = useCallback(
+    async (values, options = {}) => {
+      try {
+        await api.writePoints(values, options);
+        if (!pointsConnected) reloadPoints();
+      } catch (err) {
+        message.error(err.message || '批量点值写入失败');
+      }
+    },
+    [message, pointsConnected, reloadPoints]
+  );
+
   const handleToggleLayer = useCallback(
     (layerId) => {
       setHiddenLayers((current) => {
@@ -232,7 +282,13 @@ function Workspace() {
 
   return (
     <div className="app-shell">
-      <HeaderBar online={online} activeName={scene?.name} />
+      <HeaderBar
+        online={online}
+        activeName={scene?.name}
+        pointConnected={pointsConnected}
+        pointCount={scenePoints.length}
+        onOpenPoints={() => setPointsOpen(true)}
+      />
 
       <main className="workspace">
         <aside className="left-rail">
@@ -263,6 +319,10 @@ function Workspace() {
           selectedLayerId={selectedLayerId}
           hiddenLayers={hiddenLayers}
           metrics={metrics}
+          pointValues={effectivePointValues}
+          pointsConnected={pointsConnected}
+          pointsCount={scenePoints.length}
+          onOpenPoints={() => setPointsOpen(true)}
           onSelectLayer={handleSelectLayer}
           onMetrics={handleMetrics}
           onReady={handleReady}
@@ -299,9 +359,13 @@ function Workspace() {
         </div>
         <div className="statusbar-center">
           <span>API</span>
-          <b>{API_BASE === '/api' ? '127.0.0.1:8080' : API_BASE}</b>
+          <b>{API_BASE === '/api' ? '127.0.0.1:8081' : API_BASE}</b>
           <span className="statusbar-sep">·</span>
           <span>SPRING BOOT 3.5 / JAVA 21</span>
+          <span className="statusbar-sep">·</span>
+          <span className={pointsConnected ? 'footer-points is-live' : 'footer-points'}>
+            POINTS {scenePoints.length}
+          </span>
         </div>
         <div className="statusbar-right">
           <span>REACT 18</span>
@@ -311,6 +375,33 @@ function Workspace() {
           <span>THREE.JS r187</span>
         </div>
       </footer>
+
+      <Drawer
+        open={pointsOpen}
+        onClose={() => setPointsOpen(false)}
+        width={456}
+        className="points-drawer-content"
+        rootClassName="points-drawer"
+        title={
+          <span className="points-drawer-title">
+            <span className={`point-bus-dot${pointsConnected ? ' is-live' : ''}`} />
+            POINT BUS / 实时点值
+          </span>
+        }
+        styles={{ body: { padding: 0 } }}
+      >
+        <PointsDrawer
+          open={pointsOpen}
+          onClose={() => setPointsOpen(false)}
+          points={scenePoints}
+          values={effectivePointValues}
+          connected={pointsConnected}
+          lastEventAt={lastEventAt}
+          onWrite={handleWritePoint}
+          onWriteMany={handleWritePoints}
+          onRefresh={reloadPoints}
+        />
+      </Drawer>
     </div>
   );
 }

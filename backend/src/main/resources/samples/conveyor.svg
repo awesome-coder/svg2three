@@ -27,7 +27,9 @@
     <path d="M240 356 H280 M300 356 H340 M360 356 H400" fill="none" stroke="#4a6779" stroke-width="4"/>
   </g>
 
-  <g data-layer="rollers" data-role="detail" data-name="输送滚筒" data-color="#a9becb" data-depth="0.55" data-elevation="1.42" data-material="metal" data-spin="true">
+  <g data-layer="rollers" data-role="detail" data-name="输送滚筒" data-color="#a9becb" data-depth="0.55" data-elevation="1.42" data-material="metal" data-spin="true"
+     data-bind-spin="CV301_RUN" data-default-value="true" data-point-label="CV-301 运行" data-point-type="boolean"
+     data-bind-color="CV301_RUN" data-color-map="true:#9db3c1;false:#56656f">
     <circle cx="230" cy="356" r="15" fill="#9db3c1"/>
     <circle cx="280" cy="356" r="15" fill="#9db3c1"/>
     <circle cx="330" cy="356" r="15" fill="#9db3c1"/>
@@ -81,7 +83,10 @@
     <rect x="898" y="246" width="22" height="182" rx="6" fill="#5f7b8d"/>
     <rect x="700" y="246" width="228" height="24" rx="8" fill="#728fa2"/>
     <rect x="790" y="270" width="48" height="38" rx="7" fill="#334b5b"/>
-    <g data-role="glow" data-name="扫描光幕" data-depth="0.08" data-elevation="3.18" data-material="emissive" data-status="running">
+    <g data-role="glow" data-name="扫描光幕" data-depth="0.08" data-elevation="3.18" data-material="emissive" data-status="running"
+       data-bind-color="SCAN_ACTIVE" data-color-map="true:#57e0c6;false:#50626c"
+       data-bind-status="SCAN_ACTIVE" data-status-map="true:running;false:idle"
+       data-default-value="true" data-point-label="扫码光幕" data-point-type="boolean">
       <path d="M790 308 H838" fill="none" stroke="#57e0c6" stroke-width="5"/>
       <circle cx="814" cy="290" r="5" fill="#57e0c6"/>
     </g>
@@ -117,9 +122,16 @@
     <text x="108" y="610" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="12" letter-spacing="3" fill="#7f9bad" data-label="false" data-name="输送线副标签">SORTING CONVEYOR · 1.2 m/s · 16 ROLLERS</text>
     <text x="814" y="228" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2" fill="#8fa9ba" text-anchor="middle" data-name="扫码工位标签">SCAN STATION</text>
     <text x="1018" y="126" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2" fill="#8fa9ba" text-anchor="middle" data-name="控制台标签">HMI / MCC</text>
-    <text x="380" y="300" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="11" letter-spacing="1" fill="#d9b183" text-anchor="middle" data-name="包裹标签">PKG-1041</text>
+    <text x="380" y="300" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="11" letter-spacing="1" fill="#d9b183" text-anchor="middle" data-name="包裹标签"
+          data-bind-text="PKG_COUNT" data-text-format="PKG-{value}" data-default-value="1041"
+          data-point-label="累计包裹" data-point-type="number">PKG-1041</text>
     <text x="1120" y="110" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="30" font-weight="700" letter-spacing="4" fill="#3e5a6d" text-anchor="end" data-label="false" data-name="场景标题">CONVEYOR</text>
     <text x="1120" y="134" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="12" letter-spacing="3" fill="#4d6b7e" text-anchor="end" data-label="false" data-name="场景副标题">SORTATION LINE / CV-301</text>
-    <text x="1120" y="590" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="3" fill="#57e0c6" text-anchor="end" data-name="运行状态">● RUNNING</text>
+    <text x="1120" y="590" font-family="Bahnschrift, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="3" fill="#57e0c6" text-anchor="end" data-name="运行状态"
+          data-bind-text="CV301_RUN" data-text-map="true:● RUNNING;false:● STOPPED" data-default-value="true"
+          data-bind-color="CV301_RUN" data-color-map="true:#57e0c6;false:#7f8d96">● RUNNING</text>
+    <text x="1120" y="614" font-family="Cascadia Code, Consolas, monospace" font-size="12" fill="#7f9bad" text-anchor="end" data-name="输送速度"
+          data-bind-text="CV301_SPEED" data-text-format="LINE SPEED {value} m/s" data-default-value="1.2"
+          data-point-label="CV-301 线速度" data-point-unit="m/s" data-point-type="number">LINE SPEED 1.2 m/s</text>
   </g>
 </svg>

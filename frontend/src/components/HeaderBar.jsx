@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Badge, Tooltip } from 'antd';
-import { CloudServerOutlined } from '@ant-design/icons';
+import { ApiOutlined, CloudServerOutlined } from '@ant-design/icons';
 import { BrandMark } from './BrandMark.jsx';
 
 function formatTime(date) {
   return date.toLocaleTimeString('zh-CN', { hour12: false });
 }
 
-export default function HeaderBar({ online, activeName }) {
+export default function HeaderBar({ online, activeName, pointConnected, pointCount, onOpenPoints }) {
   const [clock, setClock] = useState(() => formatTime(new Date()));
 
   useEffect(() => {
@@ -39,6 +39,16 @@ export default function HeaderBar({ online, activeName }) {
       <div className="topbar-spacer" />
 
       <div className="topbar-status">
+        <button
+          type="button"
+          className={`point-bus-button${pointConnected ? ' is-live' : ''}`}
+          onClick={onOpenPoints}
+        >
+          <span className="point-bus-dot" />
+          <ApiOutlined />
+          <span>POINT BUS</span>
+          <b>{pointCount || 0}</b>
+        </button>
         <Tooltip title={online ? 'Spring Boot API 已连接' : '正在连接后端 API'}>
           <span className={`status-pill ${online ? 'is-online' : 'is-offline'}`}>
             <Badge status={online ? 'success' : 'processing'} />

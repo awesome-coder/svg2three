@@ -1,5 +1,6 @@
 package com.svg2three.scene;
 
+import com.svg2three.points.PointService;
 import com.svg2three.scene.model.SceneDocument;
 import com.svg2three.svg.SvgParser;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,12 @@ public class SceneService {
 
     private static final int MAX_SVG_LENGTH = 2_000_000;
 
+    private final PointService pointService;
+
+    public SceneService(PointService pointService) {
+        this.pointService = pointService;
+    }
+
     public SceneDocument compile(String svg, String name, String description) {
         if (svg == null || svg.isBlank()) {
             throw new IllegalArgumentException("请提供 SVG 内容");
@@ -19,7 +26,9 @@ public class SceneService {
         if (svg.length() > MAX_SVG_LENGTH) {
             throw new IllegalArgumentException("SVG 超过 2MB 限制");
         }
-        return SvgParser.parse(svg, safeName(name), description);
+        SceneDocument scene = SvgParser.parse(svg, safeName(name), description);
+        pointService.registerScene(scene);
+        return scene;
     }
 
     private String safeName(String name) {

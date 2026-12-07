@@ -92,4 +92,68 @@ class SvgParserTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("SVG 解析失败");
     }
+
+    @Test
+    void extractsPointBindingsAndPointMetadata() {
+        String svg = """
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" fill="none">
+                  <g data-layer="pump" data-role="device" data-depth="1" data-elevation="0"
+                     data-bind-color="P101_STATUS"
+                     data-color-map="running:#57e0c6;stopped:#586b78"
+                     data-default-value="running"
+                     data-point-label="P-101 状态" data-point-type="string">
+                    <circle cx="100" cy="50" r="30" fill="#557788"/>
+                  </g>
+                  <g data-layer="rotor" data-role="detail" data-depth="0.4" data-elevation="2"
+                     data-bind-spin="P101_RUN" data-default-value="true"
+                     data-point-label="P-101 运行" data-point-type="boolean">
+                    <rect x="80" y="30" width="40" height="40" fill="#8899aa"/>
+                  </g>
+                  <g data-layer="level" data-role="glow" data-depth="2" data-elevation="2">
+                    <rect x="20" y="20" width="20" height="20" fill="#57e0c6"
+                          data-bind-level="T201_LEVEL" data-range="0,100" data-default-value="68"
+                          data-bind-text="T201_LEVEL" data-text-format="液位 {value}%"
+                          data-point-label="T-201 液位" data-point-unit="%" data-point-type="number"/>
+                  </g>
+                </svg>
+                """;
+
+        SceneDocument scene = SvgParser.parse(svg, "bindings", "test");
+        SceneDocument.Element pump = scene.layers().get(0).elements().get(0);
+        assertThat(pump.bindings()).containsKey("color");
+        assertThat(pump.bindings().get("color").tag()).isEqualTo("P101_STATUS");
+        assertThat(pump.bindings().get("color").valueMap())
+                .containsEntry("running", "#57e0c6")
+                .containsEntry("stopped", "#586b78");
+
+        SceneDocument.PointSpec status = scene.points().stream()
+                .filter(spec -> "P101_STATUS".equals(spec.tag()))
+                .findFirst().orElseThrow();
+        assertThat(status.label()).isEqualTo("P-101 状态");
+        assertThat(status.type()).isEqualTo("string");
+        assertThat(status.defaultValue()).isEqualTo("running");
+        assertThat(status.states()).contains("running", "stopped");
+
+        SceneDocument.Element rotor = scene.layers().get(1).elements().get(0);
+        assertThat(rotor.bindings().get("spin").tag()).isEqualTo("P101_RUN");
+        SceneDocument.PointSpec runSpec = scene.points().stream()
+                .filter(spec -> "P101_RUN".equals(spec.tag()))
+                .findFirst().orElseThrow();
+        assertThat(runSpec.type()).isEqualTo("boolean");
+        assertThat(runSpec.defaultValue()).isEqualTo(true);
+
+        SceneDocument.Element level = scene.layers().get(2).elements().get(0);
+        assertThat(level.bindings().get("level").tag()).isEqualTo("T201_LEVEL");
+        assertThat(level.bindings().get("level").min()).isEqualTo(0.0);
+        assertThat(level.bindings().get("level").max()).isEqualTo(100.0);
+        assertThat(level.bindings().get("text").format()).isEqualTo("液位 {value}%");
+
+        SceneDocument.PointSpec levelSpec = scene.points().stream()
+                .filter(spec -> "T201_LEVEL".equals(spec.tag()))
+                .findFirst().orElseThrow();
+        assertThat(levelSpec.type()).isEqualTo("number");
+        assertThat(levelSpec.defaultValue()).isEqualTo(68.0);
+        assertThat(levelSpec.unit()).isEqualTo("%");
+        assertThat(scene.stats().bindings()).isGreaterThanOrEqualTo(4);
+    }
 }
